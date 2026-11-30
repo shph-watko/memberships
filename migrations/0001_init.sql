@@ -382,7 +382,7 @@ INSERT OR IGNORE INTO vip_tiers (id,name,min_spend,discount_percent,points_multi
 ('tier-vip','VIP',1500000,5,1.5,4,'["ส่วนลดสมาชิก 5%","คะแนนพิเศษ","สิทธิ์โปรโมชั่นพิเศษ"]');
 
 INSERT OR IGNORE INTO settings(key,value) VALUES
-('points_per_baht','0.01'),
+('points_per_baht','1'),
 ('points_redeem_per_baht','100'),
 ('max_points_discount_percent','20'),
 ('min_withdrawal','10000'),
