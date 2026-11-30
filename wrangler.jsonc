@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "memberships",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-30",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "memberships-db",
+      "database_id": "72253ee3-eda2-4d33-8881-e8697b18bdf8",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "ASSETS",
+      "bucket_name": "memberships-assets"
+    }
+  ],
+  "vars": {
+    "APP_NAME": "Memberships",
+    "THUNDER_QR_VERSION": "v1",
+    "THUNDER_VERIFY_VERSION": "v2",
+    "SMTP_HOST": "smtp.gmail.com",
+    "SMTP_PORT": "465"
+  }
+}
