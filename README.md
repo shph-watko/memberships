@@ -5,7 +5,8 @@
 - Storefront สำหรับแอปพรีเมียม เกม และฟอนต์
 - Google Sign-In เท่านั้น (ไม่มีระบบรหัสผ่าน)
 - Member / VIP / คะแนน / คูปอง / Flash Sale
-- Affiliate / Commission / Withdrawal
+- Affiliate share links / Commission / Withdrawal
+- Editable VIP tiers, member administration and points ledger
 - Order workflow, payment slip verification (Thunder), claims/refunds, tickets และ activity log
 - Auto Delivery สำหรับไฟล์และโค้ดสินค้าดิจิทัลที่เตรียมไว้เท่านั้น
 - เกมเติมโดยแอดมินเท่านั้น ไม่มีการเรียก API เติมเกมอัตโนมัติ
@@ -41,6 +42,7 @@ Repository นี้ปัจจุบันเป็น Public หากไม�
 5. ตรวจสอบ Cloudflare Secret `ADMIN_EMAILS` ให้ตรงกับ Google email ของเจ้าของร้าน (ตั้งไว้แล้วใน Worker; ไม่ต้องใส่ใน source code)
 6. เพิ่มสินค้าและราคาในหน้า Admin แล้วเปิดขาย
 7. ทดสอบชำระเงิน, ตรวจสลิป, อีเมล, ดาวน์โหลด และการคืนเงินด้วยรายการทดสอบก่อนเปิดร้าน
+8. หากต้องการ auto deploy จาก GitHub ให้ตั้ง Repository Secrets ตาม `docs/SETUP.md`
 
 ## Apply D1 migrations (กรณีสร้างสภาพแวดล้อมใหม่)
 
