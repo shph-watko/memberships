@@ -1,0 +1,18 @@
+# Google Identity Services Web Client ID (public client ID)
+GOOGLE_CLIENT_ID=
+
+# Comma-separated Google emails allowed into the admin panel
+ADMIN_EMAILS=
+
+# Use a random value with at least 32 characters
+SESSION_SECRET=
+
+# Thunder API credentials (never place these in frontend code)
+THUNDER_API_KEY=
+THUNDER_PROMPTPAY_ID=
+
+# Gmail App Password: create a dedicated sender account and use a 16-character app password
+SMTP_USER=
+SMTP_APP_PASSWORD=
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
