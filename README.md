@@ -1,0 +1,53 @@
+# memberships
+
+ระบบร้านค้าสินค้าดิจิทัลและสมาชิกสำหรับ Cloudflare Workers
+
+- Storefront สำหรับแอปพรีเมียม เกม และฟอนต์
+- Google Sign-In เท่านั้น (ไม่มีระบบรหัสผ่าน)
+- Member / VIP / คะแนน / คูปอง / Flash Sale
+- Affiliate / Commission / Withdrawal
+- Order workflow, payment slip verification (Thunder), claims/refunds, tickets และ activity log
+- Auto Delivery สำหรับไฟล์และโค้ดสินค้าดิจิทัลที่เตรียมไว้เท่านั้น
+- เกมเติมโดยแอดมินเท่านั้น ไม่มีการเรียก API เติมเกมอัตโนมัติ
+- Cloudflare D1 เก็บข้อมูล, R2 เก็บไฟล์, Worker ชื่อ `memberships`
+
+## Cloudflare resources
+
+| Resource | Name |
+|---|---|
+| Worker | `memberships` |
+| D1 | `memberships-db` |
+| R2 | `memberships-assets` |
+
+## Setup ก่อนเปิดขายจริง
+
+1. ตั้งค่า Worker secrets/vars ตาม `docs/SETUP.md`
+2. ตั้ง Google OAuth Web Client ID และเพิ่ม Worker URL เป็น Authorized JavaScript origin
+3. ตั้ง Thunder API key + PromptPay ID
+4. ตั้ง Gmail SMTP App Password ใน Worker secrets
+5. ตั้ง `ADMIN_EMAILS` ให้มี Google email ของเจ้าของร้านอย่างน้อยหนึ่งบัญชี
+6. เพิ่มสินค้าและราคาในหน้า Admin แล้วเปิดขาย
+7. ทดสอบชำระเงิน, ตรวจสลิป, อีเมล, ดาวน์โหลด และการคืนเงินด้วยรายการทดสอบก่อนเปิดร้าน
+
+## Development
+
+```bash
+npm install
+npx wrangler dev
+```
+
+ใช้ `.dev.vars.example` เป็นรายการตัวแปรสำหรับ local development และเพิ่มค่าจริงในไฟล์ `.dev.vars` (ห้าม commit ไฟล์นี้)
+
+## Deploy
+
+GitHub Actions deploy เมื่อ push ไปยัง `main` โดยต้องตั้ง GitHub Actions secrets:
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+
+หรือ deploy จากเครื่อง:
+
+```bash
+npx wrangler deploy
+```
+
+> การสร้าง QR และตรวจสลิปต้องใช้ข้อมูลบัญชี Thunder ของร้านจริง ระบบจะไม่สร้าง QR ปลอมและจะไม่ถือว่ารูปสลิปที่อัปโหลดคือการชำระเงินสำเร็จ
