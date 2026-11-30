@@ -78,6 +78,8 @@ Bucket ไม่ควรเปิด public access ทั้ง Bucket; Worker 
 
 ## 7) ตั้งค่าแอดมินและสินค้า
 
+หลังเข้าสู่ระบบด้วย Google account ที่อยู่ใน Cloudflare Secret `ADMIN_EMAILS` ให้เปิดเมนูเพิ่ม/แก้ไขสินค้าและแพ็กเกจได้จากหลังบ้าน; สร้าง/ปิดคูปอง, Flash Sale และระดับ VIP ได้จากเมนูที่เกี่ยวข้อง
+
 1. Login ด้วย Google email ที่อยู่ใน ADMIN_EMAILS
 2. ไป Admin → Products เพื่อเพิ่มสินค้า
 3. เลือก category: app / game / font
@@ -111,7 +113,15 @@ npx wrangler dev
 
 ระบบ production ที่สร้างไว้ได้ติดตั้ง schema ชุดเดียวกันแล้ว; migration ใช้ `IF NOT EXISTS` และ `INSERT OR IGNORE` เพื่อให้นำไปใช้ซ้ำได้อย่างปลอดภัย
 
-## 11) เปิดใช้งานจริง
+## 11) GitHub Actions deployment
+
+หากต้องการให้ push ไปยัง `main` deploy อัตโนมัติ ให้เพิ่ม Repository Secrets ใน GitHub:
+- `CLOUDFLARE_API_TOKEN` (สิทธิ์ Workers Scripts: Edit และ D1: Edit ตามจำเป็น)
+- `CLOUDFLARE_ACCOUNT_ID`
+
+ห้ามใช้ Global API Key และห้าม commit token ลง repository
+
+## 12) เปิดใช้งานจริง
 
 ก่อนเปิดขาย ให้ทดสอบ:
 - Google login / role
@@ -120,7 +130,8 @@ npx wrangler dev
 - Email delivery และกรณีส่งไม่สำเร็จ
 - Auto delivery ไฟล์และ stock code
 - เกมค้างใน manual queue
-- คูปอง, points, VIP, flash sale
+- คูปอง, points ledger, VIP tier, Flash Sale quota และการยกเลิกออเดอร์
+- ทดสอบ order risk hold และการปล่อยดำเนินการโดยแอดมิน
 - Affiliate commission หลัง completed
 - Ticket / claim / refund
 - Backup และ log retention
