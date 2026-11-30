@@ -1,5 +1,9 @@
 # คู่มือตั้งค่าก่อนใช้งานจริง
 
+Production preview: `https://memberships.hr-phonixcenter.workers.dev`
+
+Cloudflare resources ที่ผูกไว้แล้ว: Worker `memberships`, D1 `memberships-db`, R2 `memberships-assets`. เจ้าของร้าน allowlist ถูกตั้งไว้ใน `ADMIN_EMAILS` แล้ว และ `SESSION_SECRET` ถูกสร้างเป็น Worker Secret แล้ว ไม่ต้องคัดลอก secret นี้ไปใส่ GitHub.
+
 ## 1) Cloudflare bindings
 
 Worker `memberships` ใช้ bindings ดังนี้:
@@ -9,6 +13,8 @@ Worker `memberships` ใช้ bindings ดังนี้:
 ไฟล์ `wrangler.jsonc` กำหนด IDs และชื่อทรัพยากรไว้แล้ว หากสร้างทรัพยากรใหม่ ให้แก้ database_id และ bucket_name ให้ตรงกัน
 
 ## 2) Worker variables และ secrets
+
+ตั้งค่า `GOOGLE_CLIENT_ID` เป็น Worker Variable เพิ่มเติมก่อนใช้งาน ระบบ Google Sign-In จะยังไม่แสดงปุ่มให้เข้าสู่ระบบจนกว่าจะตั้งค่านี้
 
 ตั้งค่าที่ Cloudflare Dashboard → Workers & Pages → memberships → Settings → Variables and Secrets
 
@@ -34,8 +40,9 @@ Worker `memberships` ใช้ bindings ดังนี้:
 3. สร้าง OAuth Client ID ประเภท Web application
 4. เพิ่ม Authorized JavaScript origin เป็น URL ของ Worker เช่น `https://memberships.<workers-subdomain>.workers.dev`
 5. นำ Client ID ไปใส่ใน Worker variable `GOOGLE_CLIENT_ID`
-6. ใส่อีเมลบัญชีเจ้าของร้านใน `ADMIN_EMAILS`
-7. ทดสอบบัญชีที่ไม่ใช่แอดมินให้เข้าได้เฉพาะหน้าสมาชิก
+6. เพิ่ม Authorized JavaScript origin ให้ตรงกับ `https://memberships.hr-phonixcenter.workers.dev` (ห้ามใส่ path ต่อท้าย)
+7. ตรวจสอบว่าอีเมลบัญชีเจ้าของร้านใน `ADMIN_EMAILS` ตรงกับ Google account ที่จะใช้เข้าแอดมิน
+8. ทดสอบบัญชีที่ไม่ใช่แอดมินให้เข้าได้เฉพาะหน้าสมาชิก
 
 ระบบใช้ Google ID token และตรวจลายเซ็นกับ Google JWKS ที่ฝั่ง Worker ก่อนสร้าง session cookie; อีเมลมาจาก Google และชื่อที่ลูกค้าแก้ไขได้จะไม่เปลี่ยน Google identity
 
@@ -90,7 +97,19 @@ Auto Delivery ใช้เฉพาะสินค้าดิจิทัลแ
 
 ระบบจัดการคำขอและสถานะเคลมในเว็บเท่านั้น การคืนเงินจริงต้องให้แอดมินโอนกลับตามช่องทางเดิมและบันทึกหลักฐาน จากนั้นจึงกดสถานะ Refunded ระบบไม่ทำธุรกรรมธนาคารแทนร้านค้า
 
-## 10) เปิดใช้งานจริง
+## 10) Apply schema / local setup
+
+ติดตั้ง dependency และรัน migration ได้ด้วย:
+
+```bash
+npm install
+npx wrangler d1 migrations apply memberships-db --remote
+npx wrangler dev
+```
+
+ระบบ production ที่สร้างไว้ได้ติดตั้ง schema ชุดเดียวกันแล้ว; migration ใช้ `IF NOT EXISTS` และ `INSERT OR IGNORE` เพื่อให้นำไปใช้ซ้ำได้อย่างปลอดภัย
+
+## 11) เปิดใช้งานจริง
 
 ก่อนเปิดขาย ให้ทดสอบ:
 - Google login / role
