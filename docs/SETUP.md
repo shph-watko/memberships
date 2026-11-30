@@ -1,0 +1,105 @@
+# คู่มือตั้งค่าก่อนใช้งานจริง
+
+## 1) Cloudflare bindings
+
+Worker `memberships` ใช้ bindings ดังนี้:
+- D1 binding `DB` → `memberships-db`
+- R2 binding `ASSETS` → `memberships-assets`
+
+ไฟล์ `wrangler.jsonc` กำหนด IDs และชื่อทรัพยากรไว้แล้ว หากสร้างทรัพยากรใหม่ ให้แก้ database_id และ bucket_name ให้ตรงกัน
+
+## 2) Worker variables และ secrets
+
+ตั้งค่าที่ Cloudflare Dashboard → Workers & Pages → memberships → Settings → Variables and Secrets
+
+**Variables**
+- `GOOGLE_CLIENT_ID`: Google OAuth Web Client ID
+- `ADMIN_EMAILS`: รายการอีเมล Google ของเจ้าของร้าน/แอดมิน คั่นด้วย comma
+- `SMTP_HOST`: smtp.gmail.com
+- `SMTP_PORT`: 465
+
+**Secrets**
+- `SESSION_SECRET`: สุ่มอย่างน้อย 32 ตัวอักษร
+- `THUNDER_API_KEY`: API key จาก Thunder Developer
+- `THUNDER_PROMPTPAY_ID`: เบอร์ PromptPay หรือ identifier ที่ลงทะเบียนไว้กับ Thunder
+- `SMTP_USER`: Gmail สำหรับส่งอีเมล
+- `SMTP_APP_PASSWORD`: App Password ของ Gmail
+
+ห้ามใส่ secret ใน GitHub source code, frontend, D1 settings หรือ screenshots และห้ามให้พนักงานทั่วไปเห็นค่าเต็ม
+
+## 3) Google Sign-In
+
+1. เปิด Google Cloud Console และสร้าง Project
+2. ตั้ง OAuth consent screen ให้ตรงกับชื่อร้านและข้อมูลติดต่อ
+3. สร้าง OAuth Client ID ประเภท Web application
+4. เพิ่ม Authorized JavaScript origin เป็น URL ของ Worker เช่น `https://memberships.<workers-subdomain>.workers.dev`
+5. นำ Client ID ไปใส่ใน Worker variable `GOOGLE_CLIENT_ID`
+6. ใส่อีเมลบัญชีเจ้าของร้านใน `ADMIN_EMAILS`
+7. ทดสอบบัญชีที่ไม่ใช่แอดมินให้เข้าได้เฉพาะหน้าสมาชิก
+
+ระบบใช้ Google ID token และตรวจลายเซ็นกับ Google JWKS ที่ฝั่ง Worker ก่อนสร้าง session cookie; อีเมลมาจาก Google และชื่อที่ลูกค้าแก้ไขได้จะไม่เปลี่ยน Google identity
+
+## 4) Thunder
+
+ระบบแบ่งการทำงานตาม API ของ Thunder:
+- สร้าง PromptPay QR: API v1 `POST /qr/generate`
+- ตรวจสลิปจากภาพ: API v2 `POST /verify/bank` โดยส่ง `image`, `matchAccount`, `matchAmount` และ `checkDuplicate`
+
+ตั้ง `THUNDER_API_KEY` และ `THUNDER_PROMPTPAY_ID` ก่อนเปิดรับชำระเงินจริง ระบบจะตรวจยอดและสลิปซ้ำ ถ้าบัญชีผู้รับ/ยอดไม่ตรง, สลิปซ้ำ หรือผลไม่ชัดเจน จะส่งเข้า manual review ไม่อนุมัติให้เอง
+
+## 5) Gmail App Password
+
+1. ใช้ Gmail สำหรับส่งแจ้งเตือนโดยเฉพาะ
+2. เปิด 2-Step Verification
+3. สร้าง App Password ตามเงื่อนไขของบัญชี Google
+4. ตั้ง SMTP_USER และ SMTP_APP_PASSWORD ใน Worker Secrets
+5. ตั้ง SMTP_HOST=smtp.gmail.com และ SMTP_PORT=465
+6. ใช้เมนู Admin → Settings → ทดสอบอีเมล เพื่อทดสอบส่งจริง
+
+ระบบไม่ส่งรหัสผ่าน, App Password, OTP หรือ credential ที่เป็นความลับให้ลูกค้าทางอีเมล อีเมลใช้แจ้งสถานะและลิงก์คำสั่งซื้อเท่านั้น
+
+## 6) R2 file storage
+
+- รูปสินค้า: `public/products/` (อ่านได้ผ่าน endpoint สื่อสาธารณะ)
+- สลิป: `private/slips/` (อ่านได้จากหลังบ้านและเจ้าของออเดอร์)
+- ไฟล์ส่งมอบ: `private/deliveries/` (ต้อง login และเป็นเจ้าของออเดอร์)
+- หลักฐาน Ticket/Claim: `private/support/`
+
+Bucket ไม่ควรเปิด public access ทั้ง Bucket; Worker เป็นผู้ตรวจสิทธิ์ก่อนส่งไฟล์
+
+## 7) ตั้งค่าแอดมินและสินค้า
+
+1. Login ด้วย Google email ที่อยู่ใน ADMIN_EMAILS
+2. ไป Admin → Products เพื่อเพิ่มสินค้า
+3. เลือก category: app / game / font
+4. เกมถูกบังคับให้เป็น manual fulfillment เสมอ
+5. ฟอนต์และไฟล์ดิจิทัลสามารถตั้ง Auto Delivery เมื่อแนบไฟล์ใน R2
+6. สินค้าแบบ stock code ต้องเติม stock ก่อน
+7. ตั้งราคาสินค้า, warranty, ฟอร์มข้อมูลลูกค้า และเปิดขายเมื่อทดสอบแล้ว
+
+## 8) กฎ Auto Delivery
+
+Auto Delivery ใช้เฉพาะสินค้าดิจิทัลแบบไฟล์หรือรหัสที่มีในคลังและแอดมินเตรียมไว้เท่านั้น:
+- ไม่ใช้กับ category `game`
+- ไม่ยิง API เติมเกม
+- ไม่สร้าง credential เอง
+- ไม่ส่งข้อมูลลับผ่าน email
+- จะแสดง Delivery ให้เจ้าของออเดอร์หลัง payment verified เท่านั้น
+
+## 9) เงินคืนและเคลม
+
+ระบบจัดการคำขอและสถานะเคลมในเว็บเท่านั้น การคืนเงินจริงต้องให้แอดมินโอนกลับตามช่องทางเดิมและบันทึกหลักฐาน จากนั้นจึงกดสถานะ Refunded ระบบไม่ทำธุรกรรมธนาคารแทนร้านค้า
+
+## 10) เปิดใช้งานจริง
+
+ก่อนเปิดขาย ให้ทดสอบ:
+- Google login / role
+- QR ยอดถูกต้อง
+- สลิปจริง / สลิปซ้ำ / ยอดไม่ตรง / บัญชีผู้รับผิด
+- Email delivery และกรณีส่งไม่สำเร็จ
+- Auto delivery ไฟล์และ stock code
+- เกมค้างใน manual queue
+- คูปอง, points, VIP, flash sale
+- Affiliate commission หลัง completed
+- Ticket / claim / refund
+- Backup และ log retention
