@@ -27,7 +27,7 @@ Worker `memberships` ใช้ bindings ดังนี้:
 - `SESSION_SECRET`: สุ่มอย่างน้อย 32 ตัวอักษร (ตั้งไว้แล้วใน Cloudflare)
 - `ADMIN_EMAILS`: อีเมล Google ที่อนุญาตเป็นแอดมิน คั่นด้วย comma (ตั้งไว้เป็น Cloudflare Secret แล้ว; อย่าใส่ใน GitHub)
 - `THUNDER_API_KEY`: API key จาก Thunder Developer
-- `THUNDER_PROMPTPAY_ID`: เบอร์ PromptPay หรือ identifier ที่ลงทะเบียนไว้กับ Thunder
+- `THUNDER_PROMPTPAY_ID`: เบอร์มือถือ PromptPay ที่ลงทะเบียนไว้กับ Thunder และใช้กับฟิลด์ `msisdn`
 - `SMTP_USER`: Gmail สำหรับส่งอีเมล
 - `SMTP_APP_PASSWORD`: App Password ของ Gmail
 
@@ -50,9 +50,9 @@ Worker `memberships` ใช้ bindings ดังนี้:
 
 ระบบแบ่งการทำงานตาม API ของ Thunder:
 - สร้าง PromptPay QR: API v1 `POST /qr/generate`
-- ตรวจสลิปจากภาพ: API v2 `POST /verify/bank` โดยส่ง `image`, `matchAccount`, `matchAmount` และ `checkDuplicate`
+- ตรวจสลิปจากภาพ: API v2 `POST /verify/bank` โดยส่งภาพสลิปในช่อง `base64` พร้อม `matchAccount`, `matchAmount` และ `checkDuplicate` (ไฟล์สลิปไม่เกิน 4 MB)
 
-ตั้ง `THUNDER_API_KEY` และ `THUNDER_PROMPTPAY_ID` ก่อนเปิดรับชำระเงินจริง ระบบจะตรวจยอดและสลิปซ้ำ ถ้าบัญชีผู้รับ/ยอดไม่ตรง, สลิปซ้ำ หรือผลไม่ชัดเจน จะส่งเข้า manual review ไม่อนุมัติให้เอง
+ตั้ง `THUNDER_API_KEY` และ `THUNDER_PROMPTPAY_ID` ก่อนเปิดรับชำระเงินจริง ระบบจะตรวจยอด บัญชีผู้รับ และสลิปซ้ำ ถ้าบัญชีผู้รับ/ยอดไม่ตรง, สลิปซ้ำ หรือผลไม่ชัดเจน จะส่งเข้า manual review ไม่อนุมัติให้เอง
 
 ## 5) Gmail App Password
 
@@ -62,6 +62,8 @@ Worker `memberships` ใช้ bindings ดังนี้:
 4. ตั้ง SMTP_USER และ SMTP_APP_PASSWORD ใน Worker Secrets
 5. ตั้ง SMTP_HOST=smtp.gmail.com และ SMTP_PORT=465
 6. ใช้เมนู Admin → Settings → ทดสอบอีเมล เพื่อทดสอบส่งจริง
+
+ค่าเริ่มต้นคะแนนสะสมในฐานข้อมูล production คือ 1 คะแนนต่อยอดซื้อ 1 บาท และใช้ 100 คะแนนแลกส่วนลด 1 บาท; Owner สามารถเปลี่ยนได้ใน Admin → Settings
 
 ระบบไม่ส่งรหัสผ่าน, App Password, OTP หรือ credential ที่เป็นความลับให้ลูกค้าทางอีเมล อีเมลใช้แจ้งสถานะและลิงก์คำสั่งซื้อเท่านั้น
 
