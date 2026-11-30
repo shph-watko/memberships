@@ -21,6 +21,7 @@
   ],
   "vars": {
     "APP_NAME": "Memberships",
+    "ADMIN_EMAILS": "hr.phonixcenter@gmail.com",
     "THUNDER_QR_VERSION": "v1",
     "THUNDER_VERIFY_VERSION": "v2",
     "SMTP_HOST": "smtp.gmail.com",
