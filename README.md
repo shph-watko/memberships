@@ -11,6 +11,11 @@
 - เกมเติมโดยแอดมินเท่านั้น ไม่มีการเรียก API เติมเกมอัตโนมัติ
 - Cloudflare D1 เก็บข้อมูล, R2 เก็บไฟล์, Worker ชื่อ `memberships`
 
+## Live Worker endpoint
+
+- Preview URL: https://memberships.hr-phonixcenter.workers.dev
+- Health endpoint: https://memberships.hr-phonixcenter.workers.dev/health
+
 ## Cloudflare resources
 
 | Resource | Name |
@@ -18,6 +23,10 @@
 | Worker | `memberships` |
 | D1 | `memberships-db` |
 | R2 | `memberships-assets` |
+
+## สถานะการตั้งค่าปัจจุบัน
+
+ทรัพยากร Cloudflare และ Worker ถูกสร้าง/ผูกไว้แล้ว และมี Owner allowlist สำหรับ Google account ที่กำหนดไว้ใน Worker Settings แล้ว แต่ยังต้องใส่ Google OAuth Client ID, Thunder API key/PromptPay ID และ Gmail sender/App Password ก่อนเปิดเข้าสู่ระบบ รับเงิน และส่งอีเมลจริง
 
 ## Setup ก่อนเปิดขายจริง
 
@@ -28,6 +37,14 @@
 5. ตั้ง `ADMIN_EMAILS` ให้มี Google email ของเจ้าของร้านอย่างน้อยหนึ่งบัญชี
 6. เพิ่มสินค้าและราคาในหน้า Admin แล้วเปิดขาย
 7. ทดสอบชำระเงิน, ตรวจสลิป, อีเมล, ดาวน์โหลด และการคืนเงินด้วยรายการทดสอบก่อนเปิดร้าน
+
+## Apply D1 migrations (กรณีสร้างสภาพแวดล้อมใหม่)
+
+```bash
+npx wrangler d1 migrations apply memberships-db --remote
+```
+
+ฐานข้อมูล production ที่สร้างไว้สำหรับโปรเจกต์นี้ได้รัน schema เริ่มต้นแล้ว คำสั่งนี้ใช้สำหรับสภาพแวดล้อมใหม่หรือการติดตั้งซ้ำ
 
 ## Development
 
