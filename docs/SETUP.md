@@ -2,7 +2,7 @@
 
 Production preview: `https://memberships.hr-phonixcenter.workers.dev`
 
-Cloudflare resources ที่ผูกไว้แล้ว: Worker `memberships`, D1 `memberships-db`, R2 `memberships-assets`. เจ้าของร้าน allowlist ถูกตั้งไว้ใน `ADMIN_EMAILS` แล้ว และ `SESSION_SECRET` ถูกสร้างเป็น Worker Secret แล้ว ไม่ต้องคัดลอก secret นี้ไปใส่ GitHub.
+Cloudflare resources ที่ผูกไว้แล้ว: Worker `memberships`, D1 `memberships-db`, R2 `memberships-assets`. ตั้งค่า allowlist เจ้าของร้านและ `SESSION_SECRET` เป็น Worker Secrets แล้ว ไม่ต้องคัดลอก secret เหล่านี้ไปใส่ GitHub. อีเมลผู้ดูแลไม่ถูกเก็บใน source code.
 
 ## 1) Cloudflare bindings
 
@@ -20,12 +20,12 @@ Worker `memberships` ใช้ bindings ดังนี้:
 
 **Variables**
 - `GOOGLE_CLIENT_ID`: Google OAuth Web Client ID
-- `ADMIN_EMAILS`: รายการอีเมล Google ของเจ้าของร้าน/แอดมิน คั่นด้วย comma
 - `SMTP_HOST`: smtp.gmail.com
 - `SMTP_PORT`: 465
 
 **Secrets**
-- `SESSION_SECRET`: สุ่มอย่างน้อย 32 ตัวอักษร
+- `SESSION_SECRET`: สุ่มอย่างน้อย 32 ตัวอักษร (ตั้งไว้แล้วใน Cloudflare)
+- `ADMIN_EMAILS`: อีเมล Google ที่อนุญาตเป็นแอดมิน คั่นด้วย comma (ตั้งไว้เป็น Cloudflare Secret แล้ว; อย่าใส่ใน GitHub)
 - `THUNDER_API_KEY`: API key จาก Thunder Developer
 - `THUNDER_PROMPTPAY_ID`: เบอร์ PromptPay หรือ identifier ที่ลงทะเบียนไว้กับ Thunder
 - `SMTP_USER`: Gmail สำหรับส่งอีเมล
@@ -41,7 +41,7 @@ Worker `memberships` ใช้ bindings ดังนี้:
 4. เพิ่ม Authorized JavaScript origin เป็น URL ของ Worker เช่น `https://memberships.<workers-subdomain>.workers.dev`
 5. นำ Client ID ไปใส่ใน Worker variable `GOOGLE_CLIENT_ID`
 6. เพิ่ม Authorized JavaScript origin ให้ตรงกับ `https://memberships.hr-phonixcenter.workers.dev` (ห้ามใส่ path ต่อท้าย)
-7. ตรวจสอบว่าอีเมลบัญชีเจ้าของร้านใน `ADMIN_EMAILS` ตรงกับ Google account ที่จะใช้เข้าแอดมิน
+7. ตรวจสอบว่า Google account ที่จะใช้เข้าแอดมินตรงกับอีเมลใน Cloudflare Secret `ADMIN_EMAILS`
 8. ทดสอบบัญชีที่ไม่ใช่แอดมินให้เข้าได้เฉพาะหน้าสมาชิก
 
 ระบบใช้ Google ID token และตรวจลายเซ็นกับ Google JWKS ที่ฝั่ง Worker ก่อนสร้าง session cookie; อีเมลมาจาก Google และชื่อที่ลูกค้าแก้ไขได้จะไม่เปลี่ยน Google identity
