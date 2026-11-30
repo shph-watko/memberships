@@ -28,13 +28,17 @@
 
 ทรัพยากร Cloudflare และ Worker ถูกสร้าง/ผูกไว้แล้ว และมี Owner allowlist สำหรับ Google account ที่กำหนดไว้ใน Worker Settings แล้ว แต่ยังต้องใส่ Google OAuth Client ID, Thunder API key/PromptPay ID และ Gmail sender/App Password ก่อนเปิดเข้าสู่ระบบ รับเงิน และส่งอีเมลจริง
 
+## หมายเหตุเรื่องความเป็นส่วนตัวของ Source Code
+
+Repository นี้ปัจจุบันเป็น Public หากไม่ต้องการให้บุคคลทั่วไปดู source code ให้เปลี่ยน Repository visibility เป็น Private ใน GitHub → Settings → General → Danger Zone → Change repository visibility
+
 ## Setup ก่อนเปิดขายจริง
 
 1. ตั้งค่า Worker secrets/vars ตาม `docs/SETUP.md`
 2. ตั้ง Google OAuth Web Client ID และเพิ่ม Worker URL เป็น Authorized JavaScript origin
 3. ตั้ง Thunder API key + PromptPay ID
 4. ตั้ง Gmail SMTP App Password ใน Worker secrets
-5. ตั้ง `ADMIN_EMAILS` ให้มี Google email ของเจ้าของร้านอย่างน้อยหนึ่งบัญชี
+5. ตรวจสอบ Cloudflare Secret `ADMIN_EMAILS` ให้ตรงกับ Google email ของเจ้าของร้าน (ตั้งไว้แล้วใน Worker; ไม่ต้องใส่ใน source code)
 6. เพิ่มสินค้าและราคาในหน้า Admin แล้วเปิดขาย
 7. ทดสอบชำระเงิน, ตรวจสลิป, อีเมล, ดาวน์โหลด และการคืนเงินด้วยรายการทดสอบก่อนเปิดร้าน
 
