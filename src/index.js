@@ -342,7 +342,7 @@ async function downloadDelivery(id){try{const r=await fetch('/api/deliveries/'+i
 async function pageAdmin(){
   if(state.user?.role!=='admin')return signedOut();
   const groups=[
-    ['ภาพรวม',[['overview','ภาพรวม','chart']]],
+    ['ภาพรวม',['overview','ภาพรวม','chart']],
     ['ยอดขาย',['orders','คำสั่งซื้อ','receipt'],['payments','การชำระเงิน','wallet']],
     ['สินค้าและคลัง',['products','สินค้า','bag'],['stock','คลังโค้ด','file']],
     ['การตลาด',['coupons','คูปอง','tag'],['flash-sales','Flash Sale','clock']],
