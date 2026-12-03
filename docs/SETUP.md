@@ -20,16 +20,13 @@ Worker `memberships` ใช้ bindings ดังนี้:
 
 **Variables**
 - `GOOGLE_CLIENT_ID`: Google OAuth Web Client ID
-- `SMTP_HOST`: smtp.gmail.com
-- `SMTP_PORT`: 465
 
 **Secrets**
 - `SESSION_SECRET`: สุ่มอย่างน้อย 32 ตัวอักษร (ตั้งไว้แล้วใน Cloudflare)
 - `ADMIN_EMAILS`: อีเมล Google ที่อนุญาตเป็นแอดมิน คั่นด้วย comma (ตั้งไว้เป็น Cloudflare Secret แล้ว; อย่าใส่ใน GitHub)
 - `THUNDER_API_KEY`: API key จาก Thunder Developer
 - `THUNDER_PROMPTPAY_ID`: เบอร์มือถือ PromptPay ที่ลงทะเบียนไว้กับ Thunder และใช้กับฟิลด์ `msisdn`
-- `SMTP_USER`: Gmail สำหรับส่งอีเมล
-- `SMTP_APP_PASSWORD`: App Password ของ Gmail
+- `SMTP_APP_PASSWORD`: Gmail App Password (ใช้กับอีเมลรายการแรกใน ADMIN_EMAILS ซึ่งเป็นบัญชี Gmail ผู้ส่ง)
 
 ห้ามใส่ secret ใน GitHub source code, frontend, D1 settings หรือ screenshots และห้ามให้พนักงานทั่วไปเห็นค่าเต็ม
 
@@ -56,16 +53,13 @@ Worker `memberships` ใช้ bindings ดังนี้:
 
 ## 5) Gmail App Password
 
-1. ใช้ Gmail สำหรับส่งแจ้งเตือนโดยเฉพาะ
-2. เปิด 2-Step Verification
+1. ใช้บัญชี Gmail ที่ต้องการให้ระบบส่งอีเมลแจ้งเตือน
+2. เปิด 2-Step Verification ให้บัญชีดังกล่าว
 3. สร้าง App Password ตามเงื่อนไขของบัญชี Google
-4. ตั้ง SMTP_USER และ SMTP_APP_PASSWORD ใน Worker Secrets
-5. ตั้ง SMTP_HOST=smtp.gmail.com และ SMTP_PORT=465
-6. ใช้เมนู Admin → Settings → ทดสอบอีเมล เพื่อทดสอบส่งจริง
-
-ค่าเริ่มต้นคะแนนสะสมในฐานข้อมูล production คือ 1 คะแนนต่อยอดซื้อ 1 บาท และใช้ 100 คะแนนแลกส่วนลด 1 บาท; Owner สามารถเปลี่ยนได้ใน Admin → Settings
-
-ระบบไม่ส่งรหัสผ่าน, App Password, OTP หรือ credential ที่เป็นความลับให้ลูกค้าทางอีเมล อีเมลใช้แจ้งสถานะและลิงก์คำสั่งซื้อเท่านั้น
+4. ตั้งค่าเฉพาะ Secret SMTP_APP_PASSWORD ใน Cloudflare Worker
+5. ระบบใช้อีเมลรายการแรกใน ADMIN_EMAILS เป็นบัญชีผู้ส่ง ดังนั้นอีเมลรายการแรกต้องเป็นบัญชี Gmail เดียวกับที่สร้าง App Password
+6. ระบบเชื่อมต่อ Gmail SMTP ที่ smtp.gmail.com พอร์ต 465 ให้อัตโนมัติ ไม่ต้องตั้ง SMTP_USER, SMTP_HOST หรือ SMTP_PORT
+7. เปิดเมนู Admin → อีเมล → ทดสอบส่งอีเมล เพื่อส่งอีเมลทดสอบจริง
 
 ## 6) R2 file storage
 
