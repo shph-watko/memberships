@@ -11,8 +11,5 @@ SESSION_SECRET=
 THUNDER_API_KEY=
 THUNDER_PROMPTPAY_ID=
 
-# Gmail App Password: create a dedicated sender account and use a 16-character app password
-SMTP_USER=
+# Gmail App Password for the first sender address listed in ADMIN_EMAILS
 SMTP_APP_PASSWORD=
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
