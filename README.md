@@ -38,7 +38,7 @@ Repository นี้ปัจจุบันเป็น Public หากไม�
 1. ตั้งค่า Worker secrets/vars ตาม `docs/SETUP.md`
 2. ตั้ง Google OAuth Web Client ID และเพิ่ม Worker URL เป็น Authorized JavaScript origin
 3. ตั้ง Thunder API key + PromptPay ID
-4. ตั้ง Gmail SMTP App Password ใน Worker secrets
+4. ตั้งเฉพาะ Secret `SMTP_APP_PASSWORD`; ระบบใช้อีเมลรายการแรกใน `ADMIN_EMAILS` เป็นผู้ส่ง
 5. ตรวจสอบ Cloudflare Secret `ADMIN_EMAILS` ให้ตรงกับ Google email ของเจ้าของร้าน (ตั้งไว้แล้วใน Worker; ไม่ต้องใส่ใน source code)
 6. เพิ่มสินค้าและราคาในหน้า Admin แล้วเปิดขาย
 7. ทดสอบชำระเงิน, ตรวจสลิป, อีเมล, ดาวน์โหลด และการคืนเงินด้วยรายการทดสอบก่อนเปิดร้าน
